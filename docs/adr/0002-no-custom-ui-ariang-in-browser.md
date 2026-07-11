@@ -1,9 +1,10 @@
 # No custom UI — reuse AriaNg in the browser
 
 The Progress window is not something we build. We vendor **AriaNg** (a mature static web
-UI for aria2), serve it from the Wrapper on a local port, and `open` it in the default
-browser with the Engine's RPC endpoint and secret pre-filled in the URL. v0 is a browser
-tab, not a native app window.
+UI for aria2), embed its self-contained AllInOne build in the binary, write it to
+`~/.filetransfer/ariang.html`, and `open` it in the default browser via a `file://` URL
+with the Engine's RPC endpoint and secret pre-filled. Because the AllInOne build is fully
+self-contained, no static server is needed. v0 is a browser tab, not a native app window.
 
 ## Considered Options
 
