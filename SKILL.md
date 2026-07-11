@@ -1,6 +1,6 @@
 ---
 name: filetransfer
-description: Download files from URLs using aria2 — resumable, multi-connection (fast on big files), concurrent — with a live progress window (AriaNg in the browser). Use this INSTEAD OF `curl -O` / `wget` whenever the goal is to SAVE A FILE to disk: a release asset, tarball/zip, dataset, model weights, ISO, image, audio, or video, and especially anything large or slow. Big downloads auto-open a progress window; the download keeps running after the command returns, after the window is closed, and after the session ends. Do NOT use it for fetching API JSON/HTML to stdout or a pipe — keep using curl for that.
+description: Download files from URLs using aria2 — resumable, multi-connection (fast on big files), concurrent — with a live progress window (AriaNg in the browser). Use this INSTEAD OF `curl -O` / `wget` whenever the goal is to SAVE A FILE to disk — a release asset, tarball/zip, dataset, model weights, ISO, image, audio, or video, and especially anything large or slow. Big downloads auto-open a progress window; the download keeps running after the command returns, after the window is closed, and after the session ends. Do NOT use it for fetching API JSON/HTML to stdout or a pipe — keep using curl for that.
 ---
 
 # filetransfer
