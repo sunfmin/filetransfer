@@ -26,11 +26,26 @@ func WriteFile(dest string) error {
 // URL returns a file:// URL to the AriaNg app with the Engine's RPC connection
 // (host, port, and secret) pre-filled via AriaNg's deep-link. The secret is
 // base64url-encoded, as AriaNg expects.
+//
+// Deprecated: prefer HTTPURL served by the manager — a real http:// origin
+// makes AriaNg's localStorage and WebSocket connection reliable, where file://
+// (origin "null") surfaces intermittent "authentication failed" errors.
 func URL(htmlPath, secret string) string {
 	b64 := base64.RawURLEncoding.EncodeToString([]byte(secret))
 	return fmt.Sprintf(
 		"file://%s#!/settings/rpc/set?protocol=ws&host=127.0.0.1&port=6800&interface=jsonrpc&secret=%s",
 		htmlPath, b64,
+	)
+}
+
+// HTTPURL returns an http:// URL to the AriaNg app served by the manager, with
+// the Engine's RPC connection pre-filled via AriaNg's deep-link. rpcPort is the
+// aria2 RPC port the browser connects to over WebSocket.
+func HTTPURL(host string, port, rpcPort int, secret string) string {
+	b64 := base64.RawURLEncoding.EncodeToString([]byte(secret))
+	return fmt.Sprintf(
+		"http://%s:%d/#!/settings/rpc/set?protocol=ws&host=127.0.0.1&port=%d&interface=jsonrpc&secret=%s",
+		host, port, rpcPort, b64,
 	)
 }
 

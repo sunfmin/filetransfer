@@ -155,6 +155,35 @@ func (c *Client) TellActive() ([]Status, error) {
 	return c.statusList(c.Call("aria2.tellActive", statusKeys))
 }
 
+// AllTransfers returns active, waiting, and stopped transfers together.
+func (c *Client) AllTransfers() ([]Status, error) {
+	active, err := c.TellActive()
+	if err != nil {
+		return nil, err
+	}
+	waiting, err := c.TellWaiting()
+	if err != nil {
+		return nil, err
+	}
+	stopped, err := c.TellStopped()
+	if err != nil {
+		return nil, err
+	}
+	return append(append(active, waiting...), stopped...), nil
+}
+
+// Remove cancels an in-progress or waiting download (keeping its .aria2 control
+// file for a later resume). RemoveResult forgets a stopped/errored record.
+func (c *Client) Remove(gid string) error {
+	_, err := c.Call("aria2.remove", gid)
+	return err
+}
+
+func (c *Client) RemoveResult(gid string) error {
+	_, err := c.Call("aria2.removeDownloadResult", gid)
+	return err
+}
+
 func (c *Client) TellWaiting() ([]Status, error) {
 	return c.statusList(c.Call("aria2.tellWaiting", 0, 1000, statusKeys))
 }

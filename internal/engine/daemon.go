@@ -52,6 +52,15 @@ func startDaemon(secret string) error {
 		"--split=16",
 		"--min-split-size=1M",
 		"--max-concurrent-downloads=5",
+		// Fail a stalled/expired connection quickly and only retry the same URL a
+		// few times; the manager's supervisor then re-adds the original URL to
+		// obtain a fresh signed CDN URL. Clean-resume flags so re-adds continue
+		// the partial instead of writing a renamed copy.
+		"--timeout=30",
+		"--max-tries=3",
+		"--retry-wait=3",
+		"--auto-file-renaming=false",
+		"--allow-overwrite=false",
 		"--save-session=" + SessionPath(),
 		"--save-session-interval=30",
 		"--auto-save-interval=20",

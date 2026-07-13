@@ -14,6 +14,7 @@ const usage = `filetransfer — a Claude-driven downloader wrapping aria2
 
 Usage:
   filetransfer download <url>... [--dir DIR] [--out NAME] [--window] [--no-window]
+  filetransfer hf <repo> [--include GLOB]... [--exclude GLOB]... [--revision REV] [--repo-type model|dataset|space] [--dir DIR]
   filetransfer list
   filetransfer status [gid]
   filetransfer window
@@ -36,6 +37,10 @@ func main() {
 	switch os.Args[1] {
 	case "download", "dl", "get":
 		err = cmdDownload(os.Args[2:])
+	case "hf":
+		err = cmdHF(os.Args[2:])
+	case "verify":
+		err = cmdVerify(os.Args[2:])
 	case "list", "ls":
 		err = cmdList(os.Args[2:])
 	case "status", "st":
@@ -50,6 +55,8 @@ func main() {
 		err = cmdControl("cancel", os.Args[2:])
 	case "daemon":
 		err = cmdDaemon(os.Args[2:])
+	case "__manager":
+		err = runManager()
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 		return
