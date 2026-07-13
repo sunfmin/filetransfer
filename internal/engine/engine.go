@@ -27,6 +27,17 @@ func Dir() string {
 	return filepath.Join(home, ".filetransfer")
 }
 
+// ModelsDir is the single machine-wide base directory for model downloads, so a
+// given repo always resolves to the same absolute path regardless of the
+// working directory (preventing scattered, duplicated copies). Override with
+// the FT_MODELS_DIR env var.
+func ModelsDir() string {
+	if d := strings.TrimSpace(os.Getenv("FT_MODELS_DIR")); d != "" {
+		return d
+	}
+	return filepath.Join(Dir(), "models")
+}
+
 func SecretPath() string  { return filepath.Join(Dir(), "secret") }
 func SessionPath() string { return filepath.Join(Dir(), "aria2.session") }
 func LogPath() string     { return filepath.Join(Dir(), "aria2.log") }

@@ -14,7 +14,8 @@ const usage = `filetransfer — a Claude-driven downloader wrapping aria2
 
 Usage:
   filetransfer download <url>... [--dir DIR] [--out NAME] [--window] [--no-window]
-  filetransfer hf <repo> [--include GLOB]... [--exclude GLOB]... [--revision REV] [--repo-type model|dataset|space] [--dir DIR]
+  filetransfer hf <repo> [--include GLOB]... [--exclude GLOB]... [--revision REV] [--repo-type model|dataset|space] [--link DIR]
+  filetransfer verify <repo> [--include GLOB]... [--fix]
   filetransfer list
   filetransfer status [gid]
   filetransfer window

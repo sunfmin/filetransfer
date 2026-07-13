@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,6 +27,36 @@ type manifest struct {
 }
 
 func manifestsDir() string { return filepath.Join(engine.Dir(), "manifests") }
+
+// repoStorePath is the one canonical location for a repo's files: a pure
+// function of the repo id under the machine-wide store, independent of cwd.
+func repoStorePath(repoType, repo string) string {
+	return filepath.Join(engine.ModelsDir(), filepath.FromSlash(repo))
+}
+
+// ensureLink points linkPath at target (the store copy) via a symlink, so a
+// project sees the files without a second physical copy. It is idempotent and
+// refuses to clobber a real (non-symlink) path.
+func ensureLink(linkPath, target string) error {
+	abs, err := filepath.Abs(linkPath)
+	if err != nil {
+		return err
+	}
+	if fi, err := os.Lstat(abs); err == nil {
+		if fi.Mode()&os.ModeSymlink != 0 {
+			if dest, _ := os.Readlink(abs); dest == target {
+				return nil // already linked correctly
+			}
+			_ = os.Remove(abs) // repoint a stale symlink
+		} else {
+			return fmt.Errorf("--link %s exists and is not a symlink; refusing to overwrite", abs)
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
+		return err
+	}
+	return os.Symlink(target, abs)
+}
 
 func manifestID(repoType, repo, revision, base string) string {
 	h := sha256.Sum256([]byte(repoType + "\x00" + repo + "\x00" + revision + "\x00" + base))

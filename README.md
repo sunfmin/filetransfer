@@ -31,10 +31,10 @@ filetransfer download https://example.com/big.iso           # → current dir
 filetransfer download <url> --dir ~/Downloads --out name.iso
 filetransfer download <url1> <url2> <url3>                  # concurrent
 
-filetransfer hf <repo>                          # download a whole Hugging Face repo
+filetransfer hf <repo>                          # download a whole HF repo → canonical store
 filetransfer hf <repo> --include "vae/*" --include "*.json"   # subset (default: everything)
-filetransfer hf <repo> --dir models/foo --repo-type dataset --revision main
-filetransfer verify <repo> --dir models/foo [--fix]   # check sizes + sha256, repair
+filetransfer hf <repo> --link ./models/foo      # also symlink a project path to the store copy
+filetransfer verify <repo> [--fix]              # check sizes + sha256 in the store, repair
 
 filetransfer list                 # all transfers as a table
 filetransfer status [gid]         # one transfer (or all)
@@ -43,8 +43,9 @@ filetransfer pause|resume|cancel <gid>
 filetransfer daemon start|stop|status
 ```
 
-- **Destination** defaults to the current directory (`--dir` to change; `hf`/`verify` default
-  to `./<repo-name>`).
+- **Destination**: `download` defaults to the current directory (`--dir` to change). `hf`/`verify`
+  always use the **canonical store** (see below) — never cwd-relative — so a repo can't be
+  downloaded to two places.
 - **Big files** (>50 MB or unknown size) auto-open the AriaNg progress window; small files
   stay quiet and just print a progress URL. `--window` forces it, `--no-window` suppresses it.
 - **Defaults:** `-x16 -s16 -k1M -j5 -c` — up to 16 parallel segments per file across 16
@@ -56,6 +57,14 @@ filetransfer daemon start|stop|status
 through the Engine, preserving the repo's directory layout. By default it fetches the **whole
 repo** — small config files come along automatically; use `--include`/`--exclude` (fnmatch
 globs, `*` spans `/`) only to narrow it.
+
+- **One canonical copy (no duplicate downloads).** Every repo resolves to a single, fixed
+  location — `<store>/<repo>`, where `<store>` is `~/.filetransfer/models` (override with
+  `FT_MODELS_DIR`). The path is a pure function of the repo id, independent of the working
+  directory, so running `hf` from anywhere lands in the same place. Combined with the
+  skip-complete / resume-partial checks, a given file is fetched at most once, machine-wide.
+  To expose the files at a project path, use `--link DIR` — it creates a **symlink** into the
+  store (one physical copy), never a second download.
 
 - **Xet:** files on Hugging Face's Xet backend are served over plain HTTPS from the xet CDN
   bridge via their resolve URLs, so aria2 fetches them with no xet-specific code.

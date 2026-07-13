@@ -119,7 +119,7 @@ func cmdHF(args []string) error {
 	fs.Var(&exclude, "exclude", "glob of files to exclude (repeatable)")
 	revision := fs.String("revision", "main", "git revision (branch, tag, or commit)")
 	repoType := fs.String("repo-type", "model", "model | dataset | space")
-	dir := fs.String("dir", "", "destination base dir (default: ./<repo-name>)")
+	link := fs.String("link", "", "also symlink this path to the canonical store copy")
 	noWindow := fs.Bool("no-window", false, "never open the progress window")
 	window := fs.Bool("window", false, "always open the progress window")
 
@@ -151,14 +151,9 @@ func cmdHF(args []string) error {
 		return fmt.Errorf("no files matched in %s (check --include/--exclude)", repo)
 	}
 
-	base := *dir
-	if base == "" {
-		base = repo[strings.LastIndex(repo, "/")+1:]
-	}
-	base, err = filepath.Abs(base)
-	if err != nil {
-		return err
-	}
+	// The download always lands in the one canonical, cwd-independent location
+	// for this repo, so the same repo can never be downloaded to two places.
+	base := repoStorePath(*repoType, repo)
 
 	c, err := engine.EnsureRunning()
 	if err != nil {
@@ -231,6 +226,14 @@ func cmdHF(args []string) error {
 		fmt.Fprintln(os.Stderr, "warning: could not write manifest:", err)
 	}
 
+	if *link != "" {
+		if err := ensureLink(*link, base); err != nil {
+			fmt.Fprintln(os.Stderr, "warning:", err)
+		} else {
+			fmt.Printf("linked %s -> %s\n", *link, base)
+		}
+	}
+
 	if *noWindow {
 		secret, _ := engine.Secret()
 		fmt.Println("progress:", ui.HTTPURL(engine.UIHost, engine.UIPort, engine.RPCPort, secret))
@@ -259,7 +262,6 @@ func cmdVerify(args []string) error {
 	fs.Var(&exclude, "exclude", "glob of files to exclude (repeatable)")
 	revision := fs.String("revision", "main", "git revision")
 	repoType := fs.String("repo-type", "model", "model | dataset | space")
-	dir := fs.String("dir", "", "destination base dir (default: ./<repo-name>)")
 	fix := fs.Bool("fix", false, "re-download missing or corrupt files")
 
 	var repo string
@@ -290,14 +292,7 @@ func cmdVerify(args []string) error {
 		return fmt.Errorf("no files matched in %s", repo)
 	}
 
-	base := *dir
-	if base == "" {
-		base = repo[strings.LastIndex(repo, "/")+1:]
-	}
-	base, err = filepath.Abs(base)
-	if err != nil {
-		return err
-	}
+	base := repoStorePath(*repoType, repo)
 
 	broken := verifyFiles(base, files, func(status, path string) {
 		if status == "hashing" {
